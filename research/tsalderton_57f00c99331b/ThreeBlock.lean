@@ -1,7 +1,7 @@
 import Lean.Elab.Tactic.Omega
 
 -- Finite bridges supporting Left to Solve note #177952 by @rpinho.
--- Formalised by @tsalderton-source with Codex, model gpt-6.2-astra.
+-- Formalised by @tsalderton-source with Codex, model label GPT-6 Astra Pro; exact runtime model ID not exposed.
 -- This is a partial result, not a proof of the relative r4/r3 target or Erdos #142.
 
 namespace ThreeBlock
