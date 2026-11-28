@@ -20,7 +20,6 @@ private def point (n : ℕ) : EReal := coord (2*n+1)
 private def leftEnd (n : ℕ) : EReal := coord (2*n)
 
 private theorem coord_lt {n m : ℕ} : coord n < coord m ↔ n < m := by simp [coord]
-private theorem coord_le {n m : ℕ} : coord n ≤ coord m ↔ n ≤ m := by simp [coord]
 
 private def F (U V : Set EReal) : Prop :=
   ∃ᶠ n : ℕ in atTop, point n ∈ U ∧ point n ∈ closure V
@@ -34,65 +33,45 @@ private theorem F_funcoid : IsFuncoid F := by
   · intro U V V'
     simp only [F,closure_union,mem_union,and_or_left,frequently_or_distrib]
 
-private theorem F_topology (U V : Set EReal) (h : F U V) : R U V := by
-  obtain ⟨n,hn⟩ := h.exists
-  exact ⟨point n,hn⟩
-
-private theorem F_order (U V : Set EReal) (h : F U V) :
-    OMA.S_opg_a_funcoid_related_to_directed_topological_spaces.ge U V := by
-  obtain ⟨n,hn⟩ := h.exists
-  obtain ⟨m,hm,_,hc⟩ := frequently_atTop.mp h (n+1)
-  have above : point n < point m := coord_lt.mpr (by omega)
-  obtain ⟨y,hy,hV⟩ := mem_closure_iff.mp hc (Ioi (point n)) isOpen_Ioi above
-  exact ⟨point n,hn.1,y,hV,le_of_lt hy⟩
-
 private def intervals : Set EReal := ⋃ n : ℕ, Ioo (leftEnd n) (point n)
 private def singles : Set (Set EReal) := range (fun n : ℕ => {point n})
 
-private theorem limit_point (n : ℕ) : point n ∈ closure intervals := by
-  have h : leftEnd n < point n := coord_lt.mpr (by omega)
-  apply closure_mono (subset_iUnion (fun k : ℕ => Ioo (leftEnd k) (point k)) n)
-  rw [closure_Ioo h.ne]
-  exact ⟨h.le,le_rfl⟩
-
 private theorem union_hit : funcoidMeet R OMA.S_opg_a_funcoid_related_to_directed_topological_spaces.ge
     (⋃₀ singles) intervals := by
-  refine ⟨F,F_funcoid,F_topology,F_order,?_⟩
-  apply Frequently.of_forall
-  intro n
-  exact ⟨mem_sUnion.mpr ⟨{point n},⟨n,rfl⟩,rfl⟩,limit_point n⟩
-
-private theorem upper_gap (n : ℕ) :
-    point n ∉ closure (intervals ∩ Ici (point n)) := by
-  intro hc
-  have gap : point n < leftEnd (n+1) := coord_lt.mpr (by omega)
-  obtain ⟨y,hy,hyint,hyn⟩ := mem_closure_iff.mp hc (Iio (leftEnd (n+1))) isOpen_Iio gap
-  obtain ⟨k,hklo,hkhi⟩ := mem_iUnion.mp hyint
-  by_cases hk : k ≤ n
-  · have h : point k ≤ point n := coord_le.mpr (by omega)
-    exact (not_lt_of_ge hyn) (hkhi.trans_le h)
-  · have h : leftEnd (n+1) ≤ leftEnd k := coord_le.mpr (by omega)
-    exact (not_lt_of_ge (h.trans hklo.le)) hy
+  refine ⟨F,F_funcoid,?_,?_,?_⟩
+  · intro U V h
+    obtain ⟨n,hn⟩ := h.exists
+    exact ⟨point n,hn⟩
+  · intro U V h
+    obtain ⟨n,hn⟩ := h.exists
+    obtain ⟨m,hm,_,hc⟩ := frequently_atTop.mp h (n+1)
+    have above : point n < point m := coord_lt.mpr (by omega)
+    obtain ⟨y,hy,hV⟩ := mem_closure_iff.mp hc (Ioi (point n)) isOpen_Ioi above
+    exact ⟨point n,hn.1,y,hV,le_of_lt hy⟩
+  · apply Frequently.of_forall
+    intro n
+    refine ⟨mem_sUnion.mpr ⟨{point n},⟨n,rfl⟩,rfl⟩,?_⟩
+    have h : leftEnd n < point n := coord_lt.mpr (by omega)
+    apply closure_mono (subset_iUnion (fun k : ℕ => Ioo (leftEnd k) (point k)) n)
+    rw [closure_Ioo h.ne]
+    exact ⟨h.le,le_rfl⟩
 
 private theorem singleton_miss (n : ℕ) :
     ¬ funcoidMeet R OMA.S_opg_a_funcoid_related_to_directed_topological_spaces.ge {point n} intervals := by
   rintro ⟨h,hh,ht,ho,hrel⟩
   have split : intervals = (intervals ∩ Iio (point n)) ∪ (intervals ∩ Ici (point n)) := by
-    ext y; simp only [mem_union,mem_inter_iff,mem_Iio,mem_Ici]
-    constructor
-    · intro hy; rcases lt_or_ge y (point n) with e|e
-      · exact Or.inl ⟨hy,e⟩
-      · exact Or.inr ⟨hy,e⟩
-    · rintro (⟨hy,_⟩|⟨hy,_⟩) <;> exact hy
+    rw [← inter_union_distrib_left, Iio_union_Ici, inter_univ]
   rw [split] at hrel
   rcases (hh.2.2.2 _ _ _).mp hrel with below|above
-  · obtain ⟨x,hx,y,hy,hxy⟩ := ho _ _ below
-    have hx' : x = point n := hx
-    subst x
+  · obtain ⟨x,rfl,y,hy,hxy⟩ := ho _ _ below
     exact (not_lt_of_ge hxy) hy.2
-  · obtain ⟨x,hx,hc⟩ := ht _ _ above
-    have hx' : x = point n := hx
-    exact upper_gap n (hx' ▸ hc)
+  · obtain ⟨x,rfl,hc⟩ := ht _ _ above
+    have gap : point n < leftEnd (n+1) := coord_lt.mpr (by omega)
+    obtain ⟨y,hy,hyint,hyn⟩ := mem_closure_iff.mp hc (Iio (leftEnd (n+1))) isOpen_Iio gap
+    obtain ⟨k,hklo,hkhi⟩ := mem_iUnion.mp hyint
+    have lower := coord_lt.mp (hklo.trans hy)
+    have upper := coord_lt.mp (hyn.trans_lt hkhi)
+    omega
 
 end DirectedFuncoid
 
