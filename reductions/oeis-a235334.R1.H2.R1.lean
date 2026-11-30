@@ -193,6 +193,33 @@ theorem candidates (u : ℕ) (hu : 1 ≤ u)
       nlinarith only [congrArg (fun t => t*(3*e)) hL, congrArg (fun t => (2*u^2)*t) he', he',hx]
     · nlinarith only [he',hy,hL]
 
+/-- The H2 conclusion holds for every u with (3^k)^2 > 2v², where u=3^k v
+and v is coprime to three. In particular, v=1 works for every k>0. -/
+theorem large_power_of_three (k v : ℕ) (hk : 0<k) (hv : 0<v) (hv3 : ¬ 3 ∣ v)
+    (hsize : 2*v^2 < (3^k)^2) :
+    let u := 3^k*v
+    (∀ a b : ℕ, 0<a → 0<b → a*b=(2*u^2-1)*(2*u^2+1) → IsSquare (a+b)) →
+    (2*u^2-1).Prime → (2*u^2+1).Prime := by
+  dsimp only
+  intro hall hp
+  by_contra np
+  have h3 : 3 ∣ 3^k*v :=
+    dvd_mul_of_dvd_left (dvd_pow_self 3 (by omega : k≠0)) _
+  rcases candidates (3^k*v) (Nat.mul_pos (pow_pos (by decide) _) hv) hall hp np with
+    h | ⟨j,z,d,e,hj,hz,hz3,eqn,hd,he,hprod,hbd,hs,_⟩
+  · exact h.1 h3
+  · have ord (i a : ℕ) (ha : 0<a) (ha3 : ¬3 ∣ a) :
+        (3^i*a).factorization 3 = i := by
+      rw [Nat.factorization_mul (by positivity) (by omega), Nat.factorization_pow]
+      simp [Nat.prime_three.factorization_self, Nat.factorization_eq_zero_of_not_dvd ha3]
+    have hij := congrArg (fun m : ℕ => m.factorization 3) eqn
+    change (3^k*v).factorization 3 = (3^j*z).factorization 3 at hij
+    rw [ord k v hv hv3,ord j z hz hz3] at hij
+    subst j
+    have hvz := Nat.eq_of_mul_eq_mul_left (show 0<3^k by positivity) eqn
+    subst z
+    omega
+
 theorem main : H1 → H2 → OMA.R_oeis_a235334_R1.H2 := by
   intro hs hl u hu hall hp
   by_contra np
