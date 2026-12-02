@@ -28,7 +28,7 @@ for f in "$@"; do
   verdict=${v%% |*}
   if [[ "$verdict" != accepted ]]; then echo "skip $f: $v"; continue; fi
   pre=$(echo "$v" | awk -F' \\| ' '{print $2}' | xargs)
-  if [[ -n "$pre" ]] && ! git cat-file -e "$BASE:$pre" 2>/dev/null; then
+  if [[ -n "$pre" ]] && ! git cat-file -e "$BASE:$pre" 2>/dev/null && ! printf '%s\n' "$@" | grep -qxF "$pre"; then
     echo "skip $f: prerequisite $pre is not on upstream main yet (filing now would be rejected for good)"; continue
   fi
   ok+=("$f")
