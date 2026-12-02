@@ -48,7 +48,7 @@ c=$(git commit-tree -S "$tree" -p "$BASE" -m "[batch] $n files" -m "Co-Authored-
 got=$(git diff-tree -r --no-commit-id --name-only "$BASE" "$c" | sort)
 want=$(printf '%s\n' "${ok[@]}" | sort)
 [[ "$got" == "$want" ]] || { echo "batch commit does not hold exactly the checked files; nothing sent"; exit 1; }
-br="oma/batch-$(date -u +%Y%m%d-%H%M%S)-$(printf '%04x' $((RANDOM % 65536)))"
+br="batch-$(date -u +%Y%m%d-%H%M%S)-$(printf '%04x' $((RANDOM % 65536)))"
 git -c push.negotiate=true push -q origin "$c:refs/heads/$br"
 
 ids=$(printf '%s\n' "${ok[@]}" | sed -E 's#^[a-z]+/##; s#\.lean$##' | paste -sd, - | sed 's/,/, /g')
