@@ -37,14 +37,14 @@ n=${#ok[@]}
 [ "$n" -gt 0 ] || { echo "nothing to send"; exit 1; }
 [ "$n" -le 200 ] || { echo "too many files ($n > 200)"; exit 1; }
 
-idx=$(mktemp); trap 'rm -f "$idx"' EXIT
+idx=$(mktemp -u); trap 'rm -f "$idx"' EXIT
 GIT_INDEX_FILE=$idx git read-tree "$BASE"
 for f in "${ok[@]}"; do
   b=$(git hash-object -w -- "$f")
   GIT_INDEX_FILE=$idx git update-index --add --cacheinfo 100644 "$b" "$f"
 done
 tree=$(GIT_INDEX_FILE=$idx git write-tree)
-c=$(git commit-tree -S "$tree" -p "$BASE" -m "[batch] $n files")
+c=$(git commit-tree -S "$tree" -p "$BASE" -m "[batch] $n files" -m "Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>")
 got=$(git diff-tree -r --no-commit-id --name-only "$BASE" "$c" | sort)
 want=$(printf '%s\n' "${ok[@]}" | sort)
 [[ "$got" == "$want" ]] || { echo "batch commit does not hold exactly the checked files; nothing sent"; exit 1; }
